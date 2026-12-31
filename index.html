@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laravel Routing: Parameters, Names, Groups and Models | Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://blog.zimin.dev/laravel-routing-parameters-names-groups/">
+  <style>
+    /* demo page: background, font and form controls */
+    :root { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; font: 1rem/1.5 system-ui, sans-serif; color: #e6edf3; background: #0d1117; }
+    a { color: #79c0ff; }
+    code { padding: 2px 6px; background: #21262d; border-radius: 5px; }
+    button { padding: 11px 20px; font: inherit; color: #fff; background: #1f6feb; border: 0; border-radius: 10px; cursor: pointer; }
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { padding: 10px 12px; font: inherit; border: 2px solid #484f58; border-radius: 10px; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<label for="code">Change the code and press Run (or Ctrl+Enter). Helpers of this demo: visit()</label>
+<textarea id="code" rows="16" spellcheck="false" autocapitalize="off">&lt;?php
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+
+Schema::create('posts', function ($table) {
+    $table-&gt;id();
+    $table-&gt;string('slug');
+    $table-&gt;string('title');
+});
+
+class Post extends Model
+{
+    public $timestamps = false;
+    protected $guarded = [];
+}
+Post::create(['slug' =&gt; 'hello', 'title' =&gt; 'Hello, Laravel!']);
+
+Route::get('/posts/{post:slug}', fn (Post $post) =&gt; $post-&gt;title)-&gt;name('posts.show');
+Route::get('/orders/{id}', fn (int $id) =&gt; "Order #$id")-&gt;whereNumber('id');
+Route::get('/search/{word?}', fn (string $word = 'nothing') =&gt; "We are looking for $word");
+
+visit('/posts/hello');
+visit('/posts/unknown');
+visit('/orders/15');
+visit('/orders/abc');
+visit('/search');
+
+echo "\n", route('posts.show', 'hello'), "\n";</textarea>
+<button type="button" id="run">▶ Run</button>
+<span id="status" role="status">A saved result. Run downloads PHP and Laravel (8 MB)</span>
+<pre id="output" tabindex="0">
+GET /posts/hello → 200
+Hello, Laravel!
+GET /posts/unknown → 404
+ModelNotFoundException: No query results for model [Post] unknown
+GET /orders/15 → 200
+Order #15
+GET /orders/abc → 404
+NotFoundHttpException: The route orders/abc could not be found.
+GET /search → 200
+We are looking for nothing
+
+http://localhost/posts/hello
+</pre>
+  <script src="script.js"></script>
+</body>
+</html>
